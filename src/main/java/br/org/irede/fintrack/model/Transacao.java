@@ -1,6 +1,9 @@
 package br.org.irede.fintrack.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -15,6 +18,8 @@ public class Transacao {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message="O título é obrigatório")
+    @Size(max=100)
     @Column(name="titulo",nullable = false)
     private String titulo;
 
@@ -31,10 +36,12 @@ public class Transacao {
     private LocalDate data;
 
     // O LAZY apenas recebe a chave estrangeira sem pegar os dados do usuário
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name="usuario_id", nullable = false)
     private Usuario usuario;
 
+    @JsonIgnore
     @ManyToMany
     @JoinTable(name="transacao_etiqueta",
             joinColumns = @JoinColumn(name="id_transacao"),

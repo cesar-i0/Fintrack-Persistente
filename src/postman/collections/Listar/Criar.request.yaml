@@ -1,0 +1,15 @@
+$kind: http-request
+url: localhost:8080/api/v1/transacoes?usuarioId=1
+method: POST
+queryParams:
+  usuarioId: "1"
+body:
+  type: json
+  content: |-
+    {
+        "titulo": "Teste de Criação 3",
+        "valor": 23.7,
+        "tipo": "DESPESA",
+        "data": "2026-12-27"
+    }
+order: 2000
