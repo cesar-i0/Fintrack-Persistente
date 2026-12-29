@@ -1,4 +1,4 @@
 $kind: http-request
-url: localhost:8080/api/v1/transacoes/50
+url: localhost:8080/api/v1/usuarios/6
 method: DELETE
 order: 4000

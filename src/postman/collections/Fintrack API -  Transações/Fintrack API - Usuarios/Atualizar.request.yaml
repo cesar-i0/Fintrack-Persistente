@@ -1,0 +1,12 @@
+$kind: http-request
+url: localhost:8080/api/v1/usuarios/5
+method: PUT
+body:
+  type: json
+  content: |-
+    {
+        "nome": "Rodrigo Persi",
+        "email": "rodrigo@gmail.com",
+        "senha": "135798642"
+    }
+order: 3000

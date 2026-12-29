@@ -12,11 +12,11 @@ import java.time.LocalDate;
 
 public record TransacaoRequestDTO(@NotBlank(message="O título é obrigatório") @Size(max=100)String titulo,
                                   @NotNull(message = "A quantidade é obrigatória")
-                           @Positive(message = "A quantidade deve ser maior que zero") BigDecimal valor,
-                                  @NotBlank(message = "O tipo é obrigatório") Tipo tipo,
+                                  @Positive(message = "A quantidade deve ser maior que zero") BigDecimal valor,
+                                  @NotNull(message = "O tipo é obrigatório") Tipo tipo,
                                   String descricao,
                                   @NotNull(message = "A data de vencimento é obrigatória")
-                           LocalDate dataTransacao) {
+                                  LocalDate dataTransacao) {
 
     public void copiarPara(Transacao t){
         t.setTitulo(titulo);

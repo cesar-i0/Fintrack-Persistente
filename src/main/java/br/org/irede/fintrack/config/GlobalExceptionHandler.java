@@ -2,9 +2,11 @@ package br.org.irede.fintrack.config;
 
 import br.org.irede.fintrack.exception.ErroResponse;
 import br.org.irede.fintrack.exception.RecursoNaoEncontradoException;
+import br.org.irede.fintrack.exception.RegraNegocioException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -36,6 +38,16 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErroResponse> corpoInvalido(HttpMessageNotReadableException ex, HttpServletRequest request) {
         return response(HttpStatus.BAD_REQUEST,"Corpo da requisição inválido ou mal formatado", List.of(), request);
+    }
+
+    @ExceptionHandler(RegraNegocioException.class)
+    public ResponseEntity<ErroResponse> regraNegocio(RegraNegocioException ex, HttpServletRequest request) {
+        return response(HttpStatus.UNPROCESSABLE_ENTITY, ex.getMessage(), List.of(), request);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErroResponse> conflito(DataIntegrityViolationException ex, HttpServletRequest request) {
+        return response(HttpStatus.CONFLICT, ex.getMessage(), List.of(), request);
     }
 
     @ExceptionHandler(Exception.class)
