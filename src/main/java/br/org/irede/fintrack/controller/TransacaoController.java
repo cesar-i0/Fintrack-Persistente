@@ -1,5 +1,9 @@
 package br.org.irede.fintrack.controller;
 
+import br.org.irede.fintrack.dto.TransacaoRequestDTO;
+import br.org.irede.fintrack.dto.TransacaoResponseDTO;
+import br.org.irede.fintrack.exception.TransacaoNaoEncontradaException;
+import br.org.irede.fintrack.exception.UsusarioNaoEncontradoException;
 import br.org.irede.fintrack.model.Transacao;
 import br.org.irede.fintrack.model.Usuario;
 import br.org.irede.fintrack.repository.TransacaoRepository;
@@ -24,36 +28,45 @@ public class TransacaoController {
     }
 
     @GetMapping
-    public List<Transacao> listar() {
-        return transacaoRepository.findAll();
+    public List<TransacaoResponseDTO> listar() {
+        return transacaoRepository.findAll().stream().map(TransacaoResponseDTO::de).toList();
     }
 
     @GetMapping("/{id}")
-    public Transacao buscarPorId(@PathVariable Long id) {
-        return transacaoRepository.findById(id).orElseThrow();
+    public TransacaoResponseDTO buscarPorId(@PathVariable Long id) {
+        Transacao t = transacaoRepository.findById(id).orElseThrow(
+                () -> new TransacaoNaoEncontradaException(id)
+        );
+        return TransacaoResponseDTO.de(t);
     }
 
     @PostMapping
-    public ResponseEntity<Transacao> criar(@Valid @RequestBody Transacao transacao, @RequestParam Long usuarioId) {
-        Usuario dono = usuarioRepository.findById(usuarioId).orElseThrow();
-        transacao.setUsuario(dono);
-        Transacao salva = transacaoRepository.save(transacao);
-        return ResponseEntity.status(HttpStatus.CREATED).body(salva);
+    public ResponseEntity<TransacaoResponseDTO> criar(@Valid @RequestBody TransacaoRequestDTO dados,
+                                           @RequestParam Long usuarioId) {
+        Usuario dono = usuarioRepository.findById(usuarioId).orElseThrow(
+                () -> new UsusarioNaoEncontradoException(usuarioId)
+        );
+        Transacao t  = new Transacao();
+        dados.copiarPara(t);
+        t.setUsuario(dono);
+        Transacao salva = transacaoRepository.save(t);
+        return ResponseEntity.status(HttpStatus.CREATED).body(TransacaoResponseDTO.de(salva));
     }
 
     @PutMapping("/{id}")
-    public Transacao atualizar(@PathVariable Long id, @Valid @RequestBody Transacao dados) {
-        Transacao transacao = transacaoRepository.findById(id).orElseThrow();
-        transacao.setTitulo(dados.getTitulo());
-        transacao.setValor(dados.getValor());
-        transacao.setTipo(dados.getTipo());
-        transacao.setDescricao(dados.getDescricao());
-        transacao.setData(dados.getData());
-        return transacaoRepository.save(transacao);
+    public TransacaoResponseDTO atualizar(@PathVariable Long id, @Valid @RequestBody TransacaoRequestDTO dados) {
+        Transacao t = transacaoRepository.findById(id).orElseThrow(
+                () -> new TransacaoNaoEncontradaException(id)
+        );
+        dados.copiarPara(t);
+        return TransacaoResponseDTO.de(transacaoRepository.save(t));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> excluir(@PathVariable Long id) {
+        if(transacaoRepository.existsById(id)) {
+            throw new TransacaoNaoEncontradaException(id);
+        }
         transacaoRepository.deleteById(id);
         return ResponseEntity.noContent().build();
     }
